@@ -1,0 +1,19 @@
+[package]
+name = "bs-ftshare-engine"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "铂书 FTShare（market.ft.tech/gateway）数据源引擎：JSON stdin/stdout，compiled 插件泳道"
+license = "Apache-2.0"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "alloc"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[profile.release]
+strip = true
+lto = "thin"

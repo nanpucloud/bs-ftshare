@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bs-ftshare config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "base_url": {
+      "type": "string",
+      "description": "FTShare 网关基址；留空用 https://market.ft.tech/gateway/"
+    },
+    "api_key_env": {
+      "type": "string",
+      "description": "存放 API Key 的环境变量名；默认 FTSHARE_API_KEY"
+    },
+    "lookback_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3650,
+      "description": "相对 as_of 的回看天数；daily 默认 5，corporate_action 默认 365"
+    },
+    "adjust": {
+      "type": "string",
+      "enum": ["none", "forward", "backward"],
+      "description": "日线复权口径，默认 none"
+    },
+    "min_interval_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "串行闸最小间隔毫秒，默认 100（10 QPS）"
+    }
+  }
+}

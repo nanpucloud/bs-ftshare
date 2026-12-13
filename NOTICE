@@ -1,0 +1,6 @@
+bs-ftshare-engine
+Copyright 2026 铂书 contributors
+
+本项目的 HTTP 引擎移植自 protocol-ftshare（Apache-2.0），
+来源：铂书 native vendor 仓 backend/crates-rs，固定 commit a6643ef14。
+移植范围：GET + FTSHARE_API_KEY + 信封（code 200/0）+ 10 QPS 串行闸 + 403 套餐边界不重试。

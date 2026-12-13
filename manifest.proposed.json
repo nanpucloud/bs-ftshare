@@ -1,0 +1,15 @@
+{
+  "id": "bs-ftshare-source",
+  "abi": "compiled",
+  "compat": ">=0.200",
+  "permissions": [],
+  "config_schema": "config.schema.json",
+  "provides": ["data_sources"],
+  "entry": "bin/bs-ftshare-engine",
+  "sandbox": {
+    "os": "none",
+    "reason": "数据源温/冷路径；compiled 泳道尚无 OS 级沙箱，按 D-18 只作声明"
+  },
+  "public_key": "<待确认：官方签名公钥 hex>",
+  "signature": "<待确认：对二进制字节的 Ed25519 签名 hex>"
+}
