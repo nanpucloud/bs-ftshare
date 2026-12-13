@@ -1,5 +1,7 @@
 {
   "id": "bs-ftshare-source",
+  "version": "0.1.0",
+  "api": "1",
   "abi": "compiled",
   "compat": ">=0.200",
   "permissions": [],

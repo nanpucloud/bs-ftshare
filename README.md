@@ -12,7 +12,7 @@
 | `corporate_action` 域（`/api/v1/market/data/stock-dividends`） | 已实现；除息日缺失时退回公告日 |
 | `tick` / `fundamental` / `fx` | 显式拒绝（`ftshare.domain_unsupported`），不返回假数据 |
 | 403 套餐边界 | 独立错误码 `ftshare.plan_blocked`，**不重试、不降级** |
-| 被铂书直接装载 | **还不行**：铂书缺 compiled 泳道、数据源 ABI 缺 `symbols`/`config`/密钥通道 |
+| 被铂书直接装载 | **可用**（B72 编译型泳道，仅官方档；签名需官方私钥） |
 
 端点目录共 243 个（SDK v1.0.11 元数据），v1 只接与铂书五域对得上的两个；
 其余端点等数据源 ABI v2 与配置面落地后再按需扩展，不一次性铺开。
@@ -68,7 +68,7 @@ stdin 一个 JSON 对象，stdout 一个 JSON 对象。
 ## 构建与测试
 
 ```bash
-cargo test --offline        # 6 单测 + 9 端到端（本地 mock HTTP，不联网）
+cargo test --offline        # 6 单测 + 9 端到端（本地 mock HTTP）+ 5 版本机检，不联网
 cargo build --release --offline
 ./target/release/bs-ftshare-engine <<'EOF'
 {"action":"read","domain":"fundamental","as_of":"2026-12-11","symbols":["600519.SH"]}
@@ -77,16 +77,28 @@ EOF
 
 release 二进制约 3.9 MB，低于插件包单文件 50 MB 上限。
 
-## 与铂书的接线（未完成，分两块）
+## 版本管理
 
-1. **编译型泳道**：`manifest` 用 `abi: "compiled"` + `entry` 指向二进制 + `sandbox` 声明；
-   安装器验签覆盖二进制字节，装载器 spawn 二进制并喂 JSON。当前铂书对 `compiled`
-   一律 `LANE_UNSUPPORTED`（`src/boshu/plugins/context.py`），且安装器只认 `plugin.py`。
-2. **数据源 ABI v2**：当前数据页只传 `{action, domain, as_of}`；需要加 `symbols` 与 `config`，
-   并给官方编译插件一条密钥通道（建议内核从 secrets 注入环境变量，记为 SEC-4 官方档例外）。
+- 单一真源是 `Cargo.toml` 的 `version`；`--version`、`manifest.proposed.json`、`CHANGELOG.md`
+  与 git tag 由 `tests/version.rs` 机检，不一致即 `cargo test` 变红。
+- 发布用 `scripts/release.sh`（测试 → release 构建 → `dist/` 打包 + `SHA256SUMS` → annotated tag）；
+  签名必须离线人工完成，脚本不接触私钥。
+- 版本规则、兼容矩阵、升级/回滚流程见 `docs/版本策略-v1.md`。
 
-两块落地前，本引擎只能手工跑通，不能被 `/data.html` 选为权威源。
-`manifest.proposed.json` 是目标形态的示例，不是当前可安装的清单。
+## 接入铂书（B72 已支持）
+
+1. `cargo build --release`，把二进制放进插件包（`bin/` 下），按 `manifest.proposed.json` 写清单：
+   `abi: "compiled"`、`entry: "bin/<engine>"`、`sandbox`、`secrets`（如 `["FTSHARE_API_KEY"]`）。
+2. 用官方私钥对 **二进制字节** 签名，填 `public_key`/`signature`；公钥必须同时在该用户
+   `config/whitelist.json` 的 `allowed` 与 `official` 里。
+3. zip 根目录放 `manifest.json`、`bin/<engine>`、`config.schema.json`，在 `/plugins.html`
+   或 `POST /api/plugins/install` 安装；`boshu plugins` 应显示 `loaded`。
+4. 需要 Key 时，把同名键写进 `secrets/*.toml`（0600）；内核只对官方 compiled 插件
+   注入 `manifest.secrets` 声明的环境变量。
+5. 插件配置放 `config/plugins/<id>.json`（只读，无 UI）；数据页填标的后点“读取”。
+
+`manifest.proposed.json` 是待签名口径（compiled 泳道落地后改名 `manifest.json`），
+`public_key`/`signature` 需用官方密钥补齐。
 
 ## 许可
 
